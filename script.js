@@ -1,12 +1,12 @@
 
-// =====================================
-// STUDYMATE - TASK MANAGEMENT SYSTEM
-// =====================================
+// =============================================
+// STUDYMATE - TASK MANAGEMENT + FOCUS SPRINT
+// =============================================
 
-// 1. Select HTML Elements
+
+// 1. SELECT HTML ELEMENTS
 
 const taskForm = document.getElementById("taskForm");
-
 const taskTitle = document.getElementById("taskTitle");
 const taskSubject = document.getElementById("taskSubject");
 const taskDate = document.getElementById("taskDate");
@@ -35,14 +35,70 @@ const taskCount = document.getElementById("taskCount");
 const todayDate = document.getElementById("todayDate");
 
 
-// 2. Application State
+// Focus Sprint Elements
+
+const focusTaskSelect = document.getElementById("focusTask");
+const focusClock = document.getElementById("focusClock");
+
+const startFocusButton = document.getElementById("startFocus");
+const pauseFocusButton = document.getElementById("pauseFocus");
+const resetFocusButton = document.getElementById("resetFocus");
+
+const focusStatus = document.getElementById("focusStatus");
+
+const todaySessionsElement = document.getElementById("todaySessions");
+const todayFocusMinutesElement = document.getElementById("todayFocusMinutes");
+
+
+// Validate required HTML elements
+
+const requiredElements = {
+    taskForm, taskTitle, taskSubject, taskDate, taskPriority,
+    editTaskId, formHeading, submitButton, cancelEdit, taskList,
+    totalTasks, completedTasks, pendingTasks, overdueTasks,
+    searchInput, filterStatus, filterPriority, progressBar,
+    progressText, taskCount, todayDate, focusTaskSelect,
+    focusClock, startFocusButton, pauseFocusButton, resetFocusButton,
+    focusStatus, todaySessionsElement, todayFocusMinutesElement
+};
+
+const missingElements = Object.entries(requiredElements)
+    .filter(([, element]) => !element)
+    .map(([name]) => name);
+
+if (missingElements.length > 0) {
+    throw new Error(
+        "StudyMate HTML is missing required element(s): " +
+        missingElements.join(", ")
+    );
+}
+
+
+// 2. APPLICATION STATE
 
 let tasks = [];
 
 const STORAGE_KEY = "studymate_tasks";
 
 
-// 3. Date Helpers
+// Focus Sprint State
+
+const FOCUS_STORAGE_KEY = "studymate_focus_sessions";
+
+const FOCUS_DURATION_MINUTES = 25;
+
+const FOCUS_DURATION_SECONDS = FOCUS_DURATION_MINUTES * 60;
+
+let focusSessions = [];
+
+let focusRemainingSeconds = FOCUS_DURATION_SECONDS;
+
+let focusInterval = null;
+
+let focusEndTime = null;
+
+
+// 3. GENERAL HELPER FUNCTIONS
 
 function getToday() {
 
@@ -55,21 +111,29 @@ function getToday() {
     return `${year}-${month}-${day}`;
 }
 
-function displayDate() {
 
-    todayDate.textContent = new Date().toLocaleDateString(
-        "en-US",
-        {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric"
-        }
-    );
+function createTaskId() {
+
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+    }
+
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 
-// 4. LocalStorage Functions
+function displayDate() {
+
+    todayDate.textContent = new Date().toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+}
+
+
+// 4. TASK LOCALSTORAGE FUNCTIONS
 
 function saveTasks() {
 
@@ -86,11 +150,12 @@ function saveTasks() {
 
         console.error("Unable to save tasks:", error);
 
-        alert("Unable to save data in this browser.");
+        alert("Unable to save task data in this browser.");
 
         return false;
     }
 }
+
 
 function loadTasks() {
 
@@ -110,15 +175,22 @@ function loadTasks() {
             return;
         }
 
-        tasks = parsedTasks.filter(task =>
-            task &&
-            typeof task.id === "string" &&
-            typeof task.title === "string" &&
-            typeof task.subject === "string" &&
-            typeof task.date === "string" &&
-            ["Low", "Medium", "High"].includes(task.priority) &&
-            typeof task.completed === "boolean"
-        );
+        tasks = parsedTasks
+            .filter(task =>
+                task &&
+                typeof task.id === "string" &&
+                typeof task.title === "string" &&
+                typeof task.subject === "string" &&
+                typeof task.date === "string" &&
+                ["Low", "Medium", "High"].includes(task.priority) &&
+                typeof task.completed === "boolean"
+            )
+            .map(task => ({
+                ...task,
+                createdAt: typeof task.createdAt === "string"
+                    ? task.createdAt
+                    : new Date().toISOString()
+            }));
 
     } catch (error) {
 
@@ -129,7 +201,36 @@ function loadTasks() {
 }
 
 
-// 5. Add New Task
+// 5. ADD AND UPDATE TASKS
+
+function updateTask(id, title, subject, date, priority) {
+
+    const index = tasks.findIndex(task => task.id === id);
+
+    if (index === -1) {
+        return;
+    }
+
+    const previousTasks = [...tasks];
+
+    tasks[index] = {
+        ...tasks[index],
+        title,
+        subject,
+        date,
+        priority
+    };
+
+    if (saveTasks()) {
+
+        renderTasks();
+
+    } else {
+
+        tasks = previousTasks;
+    }
+}
+
 
 taskForm.addEventListener("submit", function(event) {
 
@@ -140,8 +241,6 @@ taskForm.addEventListener("submit", function(event) {
     const date = taskDate.value;
     const priority = taskPriority.value;
 
-    // Validation
-
     if (!title || !subject || !date) {
 
         alert("Please fill in all required fields.");
@@ -149,14 +248,7 @@ taskForm.addEventListener("submit", function(event) {
         return;
     }
 
-    if (date < getToday()) {
-
-        alert("Please select today or a future deadline.");
-
-        return;
-    }
-
-    // Check edit or add
+    // Past deadlines are allowed for overdue tasks.
 
     const currentId = editTaskId.value;
 
@@ -176,13 +268,10 @@ taskForm.addEventListener("submit", function(event) {
 
             id: createTaskId(),
 
-            title: title,
-
-            subject: subject,
-
-            date: date,
-
-            priority: priority,
+            title,
+            subject,
+            date,
+            priority,
 
             completed: false,
 
@@ -191,9 +280,14 @@ taskForm.addEventListener("submit", function(event) {
 
         tasks.push(newTask);
 
-        saveTasks();
+        if (saveTasks()) {
 
-        renderTasks();
+            renderTasks();
+
+        } else {
+
+            tasks = tasks.filter(task => task.id !== newTask.id);
+        }
     }
 
     resetForm();
@@ -201,41 +295,7 @@ taskForm.addEventListener("submit", function(event) {
 });
 
 
-// Create unique task ID
-
-function createTaskId() {
-
-    if (crypto.randomUUID) {
-        return crypto.randomUUID();
-    }
-
-    return Date.now().toString() +
-        Math.random().toString(16).slice(2);
-}
-
-
-// 6. Update Task
-
-function updateTask(id, title, subject, date, priority) {
-
-    const taskIndex = tasks.findIndex(task => task.id === id);
-
-    if (taskIndex === -1) {
-        return;
-    }
-
-    tasks[taskIndex].title = title;
-    tasks[taskIndex].subject = subject;
-    tasks[taskIndex].date = date;
-    tasks[taskIndex].priority = priority;
-
-    if (saveTasks()) {
-        renderTasks();
-    }
-}
-
-
-// 7. Edit Task
+// 6. EDIT AND RESET TASK FORM
 
 function editTask(id) {
 
@@ -265,8 +325,6 @@ function editTask(id) {
 }
 
 
-// 8. Reset Form
-
 function resetForm() {
 
     taskForm.reset();
@@ -280,10 +338,11 @@ function resetForm() {
     cancelEdit.classList.add("hidden");
 }
 
+
 cancelEdit.addEventListener("click", resetForm);
 
 
-// 9. Delete Task
+// 7. DELETE AND COMPLETE TASKS
 
 function deleteTask(id) {
 
@@ -314,8 +373,6 @@ function deleteTask(id) {
 }
 
 
-// 10. Mark Task Complete / Pending
-
 function toggleTask(id) {
 
     const task = tasks.find(item => item.id === id);
@@ -324,15 +381,22 @@ function toggleTask(id) {
         return;
     }
 
+    const previousCompleted = task.completed;
+
     task.completed = !task.completed;
 
     if (saveTasks()) {
+
         renderTasks();
+
+    } else {
+
+        task.completed = previousCompleted;
     }
 }
 
 
-// 11. Dashboard Statistics
+// 8. DASHBOARD STATISTICS
 
 function updateDashboard() {
 
@@ -363,10 +427,19 @@ function updateDashboard() {
     progressText.textContent = percentage + "%";
 
     progressBar.style.width = percentage + "%";
+
+    const progressTrack = document.getElementById("progressTrack");
+
+    if (progressTrack) {
+        progressTrack.setAttribute(
+            "aria-valuenow",
+            String(percentage)
+        );
+    }
 }
 
 
-// 12. Search and Filter
+// 9. SEARCH AND FILTER
 
 function getFilteredTasks() {
 
@@ -399,16 +472,11 @@ function getFilteredTasks() {
             matchesPriority
         );
 
-    }).sort((a, b) => {
-
-        // Newest tasks first
-
-        return b.createdAt.localeCompare(a.createdAt);
-    });
+    }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 
-// 13. Render Task List
+// 10. RENDER TASK LIST
 
 function renderTasks() {
 
@@ -463,7 +531,9 @@ function renderTasks() {
                 !task.completed && task.date < getToday();
 
             if (isOverdue) {
+
                 deadline.classList.add("overdue");
+
                 deadline.textContent += " (Overdue)";
             }
 
@@ -498,6 +568,8 @@ function renderTasks() {
 
             const completeButton = document.createElement("button");
 
+            completeButton.type = "button";
+
             completeButton.className = "action-btn complete-btn";
 
             completeButton.textContent = task.completed
@@ -510,6 +582,8 @@ function renderTasks() {
 
             const editButton = document.createElement("button");
 
+            editButton.type = "button";
+
             editButton.className = "action-btn";
 
             editButton.textContent = "Edit";
@@ -519,6 +593,8 @@ function renderTasks() {
             });
 
             const deleteButton = document.createElement("button");
+
+            deleteButton.type = "button";
 
             deleteButton.className = "action-btn delete-btn";
 
@@ -540,11 +616,13 @@ function renderTasks() {
         });
     }
 
+    renderFocusTaskOptions();
+
     updateDashboard();
 }
 
 
-// 14. Search and Filter Events
+// 11. SEARCH AND FILTER EVENTS
 
 searchInput.addEventListener("input", renderTasks);
 
@@ -553,7 +631,336 @@ filterStatus.addEventListener("change", renderTasks);
 filterPriority.addEventListener("change", renderTasks);
 
 
-// 15. Initialize Application
+// =============================================
+// 12. FOCUS SPRINT SYSTEM
+// =============================================
+
+
+// Load Focus Sessions
+
+function loadFocusSessions() {
+
+    try {
+
+        const saved = localStorage.getItem(FOCUS_STORAGE_KEY);
+
+        const parsed = saved ? JSON.parse(saved) : [];
+
+        focusSessions = Array.isArray(parsed)
+            ? parsed.filter(session =>
+                session &&
+                typeof session.id === "string" &&
+                typeof session.dateKey === "string" &&
+                Number.isFinite(session.durationMinutes)
+            )
+            : [];
+
+    } catch (error) {
+
+        console.error("Focus session loading error:", error);
+
+        focusSessions = [];
+    }
+}
+
+
+// Save Focus Sessions
+
+function saveFocusSessions() {
+
+    try {
+
+        localStorage.setItem(
+            FOCUS_STORAGE_KEY,
+            JSON.stringify(focusSessions)
+        );
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Focus session saving error:", error);
+
+        return false;
+    }
+}
+
+
+// Render Focus Task Dropdown
+
+function renderFocusTaskOptions() {
+
+    const selectedTaskId = focusTaskSelect.value;
+
+    focusTaskSelect.replaceChildren(
+        new Option("Independent Study", "")
+    );
+
+    tasks
+        .filter(task => !task.completed)
+        .forEach(task => {
+
+            const option = new Option(
+                `${task.subject} — ${task.title}`,
+                task.id
+            );
+
+            focusTaskSelect.appendChild(option);
+        });
+
+    const selectedTaskStillExists = tasks.some(
+        task => task.id === selectedTaskId && !task.completed
+    );
+
+    focusTaskSelect.value = selectedTaskStillExists
+        ? selectedTaskId
+        : "";
+}
+
+
+// Update Focus Statistics
+
+function updateFocusStats() {
+
+    const sessionsToday = focusSessions.filter(
+        session => session.dateKey === getToday()
+    );
+
+    const totalMinutes = sessionsToday.reduce(
+        (total, session) => total + session.durationMinutes,
+        0
+    );
+
+    todaySessionsElement.textContent = sessionsToday.length;
+
+    todayFocusMinutesElement.textContent = totalMinutes;
+}
+
+
+// Update Timer Display
+
+function updateFocusDisplay() {
+
+    const minutes = Math.floor(
+        focusRemainingSeconds / 60
+    );
+
+    const seconds = focusRemainingSeconds % 60;
+
+    focusClock.textContent =
+        `${String(minutes).padStart(2, "0")}:` +
+        `${String(seconds).padStart(2, "0")}`;
+
+    startFocusButton.disabled = focusInterval !== null;
+
+    pauseFocusButton.disabled = focusInterval === null;
+
+    if (focusInterval !== null) {
+
+        startFocusButton.textContent = "Running...";
+
+    } else if (focusRemainingSeconds === 0) {
+
+        startFocusButton.textContent = "Start New Sprint";
+
+    } else if (focusRemainingSeconds < FOCUS_DURATION_SECONDS) {
+
+        startFocusButton.textContent = "Resume Focus";
+
+    } else {
+
+        startFocusButton.textContent = "Start Focus";
+    }
+}
+
+
+// Complete Focus Session
+
+function completeFocusSession() {
+
+    if (focusInterval !== null) {
+
+        clearInterval(focusInterval);
+
+        focusInterval = null;
+    }
+
+    focusEndTime = null;
+
+    focusRemainingSeconds = 0;
+
+    const selectedTask = tasks.find(
+        task => task.id === focusTaskSelect.value
+    );
+
+    const newSession = {
+
+        id: createTaskId(),
+
+        taskId: selectedTask ? selectedTask.id : null,
+
+        taskTitle: selectedTask
+            ? selectedTask.title
+            : "Independent Study",
+
+        dateKey: getToday(),
+
+        durationMinutes: FOCUS_DURATION_MINUTES,
+
+        completedAt: new Date().toISOString()
+    };
+
+    focusSessions.unshift(newSession);
+
+    if (saveFocusSessions()) {
+
+        updateFocusStats();
+
+        focusStatus.textContent =
+            "Excellent work! Your Focus Sprint is complete. Take a short break.";
+
+    } else {
+
+        focusSessions = focusSessions.filter(
+            session => session.id !== newSession.id
+        );
+
+        focusStatus.textContent =
+            "Sprint completed, but the session could not be saved in this browser.";
+    }
+
+    updateFocusDisplay();
+
+    alert("Focus Sprint completed! Great work. Take a short break.");
+}
+
+
+// Update Running Timer
+
+function updateRunningTimer() {
+
+    if (focusEndTime === null) {
+        return;
+    }
+
+    focusRemainingSeconds = Math.max(
+        0,
+        Math.ceil((focusEndTime - Date.now()) / 1000)
+    );
+
+    if (focusRemainingSeconds === 0) {
+
+        completeFocusSession();
+
+    } else {
+
+        updateFocusDisplay();
+    }
+}
+
+
+// Start Timer
+
+function startFocusTimer() {
+
+    if (focusInterval !== null) {
+        return;
+    }
+
+    if (focusRemainingSeconds <= 0) {
+
+        focusRemainingSeconds = FOCUS_DURATION_SECONDS;
+    }
+
+    focusEndTime =
+        Date.now() + focusRemainingSeconds * 1000;
+
+    focusStatus.textContent =
+        "Stay focused. You are making progress!";
+
+    focusInterval = setInterval(
+        updateRunningTimer,
+        250
+    );
+
+    updateFocusDisplay();
+}
+
+
+// Pause Timer
+
+function pauseFocusTimer() {
+
+    if (focusInterval === null) {
+        return;
+    }
+
+    focusRemainingSeconds = Math.max(
+        0,
+        Math.ceil((focusEndTime - Date.now()) / 1000)
+    );
+
+    clearInterval(focusInterval);
+
+    focusInterval = null;
+
+    focusEndTime = null;
+
+    if (focusRemainingSeconds === 0) {
+
+        completeFocusSession();
+
+        return;
+    }
+
+    focusStatus.textContent =
+        "Focus paused. Resume whenever you are ready.";
+
+    updateFocusDisplay();
+}
+
+
+// Reset Timer
+
+function resetFocusTimer() {
+
+    if (focusInterval !== null) {
+
+        clearInterval(focusInterval);
+
+        focusInterval = null;
+    }
+
+    focusEndTime = null;
+
+    focusRemainingSeconds = FOCUS_DURATION_SECONDS;
+
+    focusStatus.textContent =
+        "Timer reset. Ready for a new sprint?";
+
+    updateFocusDisplay();
+}
+
+
+// Focus Button Event Listeners
+
+startFocusButton.addEventListener(
+    "click",
+    startFocusTimer
+);
+
+pauseFocusButton.addEventListener(
+    "click",
+    pauseFocusTimer
+);
+
+resetFocusButton.addEventListener(
+    "click",
+    resetFocusTimer
+);
+
+
+// 13. INITIALIZE APPLICATION
 
 function initializeApp() {
 
@@ -561,7 +968,13 @@ function initializeApp() {
 
     loadTasks();
 
+    loadFocusSessions();
+
     renderTasks();
+
+    updateFocusStats();
+
+    updateFocusDisplay();
 }
 
 initializeApp();
