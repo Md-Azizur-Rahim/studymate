@@ -1,288 +1,1284 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="StudyMate helps students manage study tasks and deadlines.">
 
-    <title>StudyMate - Student Planner</title>
+    <meta name="description" content="StudyMate helps students organize academic tasks, track deadlines, and build focused study habits.">
+
+    <meta name="theme-color" content="#f5f6ff">
+
+    <title>StudyMate — Student Productivity Workspace</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
+    <!-- =================================
+         HEADER / NAVIGATION
+    ================================== -->
+
     <header class="topbar">
-        <div class="brand">
-            <span class="brand-icon">S</span>
-            <div>
-                <h1>StudyMate</h1>
-                <p>Student Productivity Planner</p>
+
+        <a class="brand" href="#top" aria-label="StudyMate home">
+
+            <span class="brand-mark">S</span>
+
+            <span class="brand-copy">
+                <strong>StudyMate</strong>
+                <small>STUDENT WORKSPACE</small>
+            </span>
+
+        </a>
+
+
+        <div class="topbar-right">
+
+            <div class="date-pill">
+                <span class="date-dot" aria-hidden="true"></span>
+                <span id="todayDate">Today</span>
             </div>
+
+
+            <button
+                type="button"
+                class="theme-toggle"
+                id="themeToggle"
+                aria-label="Switch to dark mode"
+                aria-pressed="false"
+            >
+
+                <span id="themeIcon" aria-hidden="true">☾</span>
+
+                <span id="themeLabel">Dark mode</span>
+
+            </button>
+
         </div>
 
-        <span class="today" id="todayDate"></span>
     </header>
 
-    <main class="container">
 
-        <section class="welcome">
-            <div>
-                <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
-                <h2>Welcome back, Student!</h2>
-                <p>Plan your study tasks. Stay focused. Achieve more.</p>
+    <main class="container" id="top">
+
+
+        <!-- =================================
+             WELCOME / HERO SECTION
+        ================================== -->
+
+        <section class="welcome-card">
+
+            <div class="welcome-copy">
+
+                <p class="eyebrow">
+                    YOUR PERSONAL STUDY SPACE
+                </p>
+
+                <h1 id="greetingTitle">
+                    Welcome back, Student!
+                </h1>
+
+                <p>
+                    Plan with purpose, focus on what matters,
+                    and make steady progress.
+                </p>
+
+                <a class="welcome-link" href="#taskForm">
+
+                    Plan your day
+
+                    <span aria-hidden="true">→</span>
+
+                </a>
+
             </div>
-            <div class="welcome-icon">📚</div>
-        </section>
 
-        <!-- Dashboard statistics -->
-        <section class="stats-grid">
 
-            <article class="stat-card">
-                <span class="stat-icon blue">📋</span>
-                <p>Total Tasks</p>
-                <h2 id="totalTasks">0</h2>
-            </article>
+            <div class="welcome-art" aria-hidden="true">
 
-            <article class="stat-card">
-                <span class="stat-icon green">✓</span>
-                <p>Completed</p>
-                <h2 id="completedTasks">0</h2>
-            </article>
+                <span class="art-orbit orbit-one"></span>
 
-            <article class="stat-card">
-                <span class="stat-icon orange">⏳</span>
-                <p>Pending</p>
-                <h2 id="pendingTasks">0</h2>
-            </article>
+                <span class="art-orbit orbit-two"></span>
 
-            <article class="stat-card">
-                <span class="stat-icon red">!</span>
-                <p>Overdue</p>
-                <h2 id="overdueTasks">0</h2>
-            </article>
+                <span class="art-book">✦</span>
+
+                <span class="art-spark spark-one">✧</span>
+
+                <span class="art-spark spark-two">·</span>
+
+            </div>
 
         </section>
 
-        <!-- Progress -->
-        <section class="progress-card">
-            <div class="section-heading">
-                <div>
-                    <h2>Study Progress</h2>
-                    <p>Your overall task completion</p>
+
+        <!-- =================================
+             DASHBOARD STATISTICS
+        ================================== -->
+
+        <section class="stats-grid" aria-label="Task overview">
+
+
+            <article class="stat-card stat-blue">
+
+                <div class="stat-top">
+
+                    <span class="stat-icon">▤</span>
+
+                    <span class="stat-kicker">
+                        OVERVIEW
+                    </span>
+
                 </div>
-                <strong id="progressText">0%</strong>
-            </div>
 
-            <div class="progress-track">
-                <div class="progress-fill" id="progressBar"></div>
-            </div>
+                <p>Total tasks</p>
+
+                <h2 id="totalTasks">0</h2>
+
+                <small>All your study activities</small>
+
+            </article>
+
+
+            <article class="stat-card stat-green">
+
+                <div class="stat-top">
+
+                    <span class="stat-icon">✓</span>
+
+                    <span class="stat-kicker">DONE</span>
+
+                </div>
+
+                <p>Completed</p>
+
+                <h2 id="completedTasks">0</h2>
+
+                <small>Tasks you've finished</small>
+
+            </article>
+
+
+            <article class="stat-card stat-amber">
+
+                <div class="stat-top">
+
+                    <span class="stat-icon">◷</span>
+
+                    <span class="stat-kicker">TO DO</span>
+
+                </div>
+
+                <p>Pending</p>
+
+                <h2 id="pendingTasks">0</h2>
+
+                <small>Waiting for your attention</small>
+
+            </article>
+
+
+            <article class="stat-card stat-rose">
+
+                <div class="stat-top">
+
+                    <span class="stat-icon">!</span>
+
+                    <span class="stat-kicker">ATTENTION</span>
+
+                </div>
+
+                <p>Overdue</p>
+
+                <h2 id="overdueTasks">0</h2>
+
+                <small>Past-due unfinished tasks</small>
+
+            </article>
+
+
         </section>
 
-<!-- Focus Sprint Section -->
 
-<section class="focus-panel">
+        <!-- =================================
+             STUDY PROGRESS
+        ================================== -->
 
-    <div class="focus-content">
+        <section
+            class="progress-card panel-surface"
+            aria-labelledby="progressHeading"
+        >
 
-        <span class="focus-label">
-            YOUR DEEP WORK SPACE
-        </span>
+            <div class="section-heading progress-heading">
 
-        <h2>Focus Sprint</h2>
+                <div>
 
-        <p>
-            Stay focused, complete one task at a time
-            and build better study habits.
-        </p>
+                    <p class="section-kicker">
+                        KEEP MOVING FORWARD
+                    </p>
 
-        <div class="focus-task-group">
+                    <h2 id="progressHeading">
+                        Your study progress
+                    </h2>
 
-            <label for="focusTask">
-                Choose your study task
-            </label>
+                    <p class="section-description">
+                        Every completed task is a step forward.
+                    </p>
 
-            <select id="focusTask">
-                <option value="">Independent Study</option>
-            </select>
+                </div>
+
+
+                <div class="progress-number" id="progressText">
+                    0%
+                </div>
+
+            </div>
+
+
+            <div
+                class="progress-track"
+                id="progressTrack"
+                role="progressbar"
+                aria-label="Overall task completion"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+            >
+
+                <div
+                    class="progress-fill"
+                    id="progressBar"
+                ></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             FOCUS SPRINT SECTION
+        ================================== -->
+
+        <section
+            class="focus-panel"
+            aria-labelledby="focusHeading"
+        >
+
+            <div class="focus-content">
+
+                <p class="focus-eyebrow">
+                    ✦ YOUR DEEP WORK SPACE
+                </p>
+
+                <h2 id="focusHeading">
+                    Focus Sprint
+                </h2>
+
+                <p class="focus-description">
+                    Give one task your full attention.
+                    Small focused sessions create meaningful progress.
+                </p>
+
+
+                <div class="focus-task-group">
+
+                    <label for="focusTask">
+                        What are you focusing on?
+                    </label>
+
+                    <select id="focusTask">
+
+                        <option value="">
+                            Independent Study
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <p
+                    class="focus-status"
+                    id="focusStatus"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Ready when you are. Start your first sprint!
+                </p>
+
+            </div>
+
+
+            <div class="focus-timer-area">
+
+                <span class="focus-mode">
+                    DEEP WORK · 25 MIN
+                </span>
+
+
+                <div
+                    id="focusClock"
+                    class="focus-clock"
+                    role="timer"
+                    aria-live="off"
+                >
+                    25:00
+                </div>
+
+
+                <div class="timer-track">
+
+                    <span></span>
+
+                </div>
+
+
+                <div class="focus-controls">
+
+                    <button
+                        type="button"
+                        id="startFocus"
+                        class="button button-focus"
+                    >
+
+                        Start focus
+
+                        <span aria-hidden="true">→</span>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        id="pauseFocus"
+                        class="button button-glass"
+                        disabled
+                    >
+                        Pause
+                    </button>
+
+
+                    <button
+                        type="button"
+                        id="resetFocus"
+                        class="button button-glass"
+                    >
+                        Reset
+                    </button>
+
+                </div>
+
+
+                <div class="focus-stats">
+
+                    <div>
+
+                        <strong id="todaySessions">0</strong>
+
+                        <span>sessions today</span>
+
+                    </div>
+
+
+                    <div>
+
+                        <strong id="todayFocusMinutes">0</strong>
+
+                        <span>focus minutes</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             STUDY ANALYTICS SECTION
+        ================================== -->
+
+        <section
+            class="analytics-section"
+            aria-labelledby="analyticsHeading"
+        >
+
+            <div class="section-heading analytics-heading">
+
+                <div>
+
+                    <p class="section-kicker">
+                        YOUR CONSISTENCY, VISUALIZED
+                    </p>
+
+                    <h2 id="analyticsHeading">
+                        Study analytics
+                    </h2>
+
+                    <p class="section-description">
+                        A clearer picture of how your study routine is going.
+                    </p>
+
+                </div>
+
+
+                <span class="period-pill">
+                    Last 7 days
+                </span>
+
+            </div>
+
+
+            <!-- ANALYTICS SUMMARY CARDS -->
+
+            <div class="analytics-summary">
+
+
+                <article class="analytics-stat">
+
+                    <span class="analytics-icon icon-lilac">
+                        ◷
+                    </span>
+
+                    <p>Weekly focus time</p>
+
+                    <h3 id="weeklyFocusMinutes">
+                        0 min
+                    </h3>
+
+                </article>
+
+
+                <article class="analytics-stat">
+
+                    <span class="analytics-icon icon-mint">
+                        ◎
+                    </span>
+
+                    <p>Focus sessions</p>
+
+                    <h3 id="weeklySessions">
+                        0
+                    </h3>
+
+                </article>
+
+
+                <article class="analytics-stat">
+
+                    <span class="analytics-icon icon-peach">
+                        ✓
+                    </span>
+
+                    <p>Task completion</p>
+
+                    <h3 id="taskCompletionRate">
+                        0%
+                    </h3>
+
+                </article>
+
+
+                <article class="analytics-stat">
+
+                    <span class="analytics-icon icon-sky">
+                        ▤
+                    </span>
+
+                    <p>Active subjects</p>
+
+                    <h3 id="activeSubjects">
+                        0
+                    </h3>
+
+                </article>
+
+
+            </div>
+
+
+            <!-- ANALYTICS CHARTS -->
+
+            <div class="analytics-grid">
+
+
+                <!-- WEEKLY FOCUS CHART -->
+
+                <article class="analytics-card panel-surface">
+
+                    <div class="card-heading">
+
+                        <div>
+
+                            <h3>Weekly focus activity</h3>
+
+                            <p>
+                                Your completed focus time, day by day.
+                            </p>
+
+                        </div>
+
+
+                        <span class="chart-legend">
+
+                            <i></i>
+
+                            Focus minutes
+
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        id="weeklyFocusChart"
+                        class="weekly-chart"
+                        role="img"
+                        aria-label="Weekly focus time chart"
+                    ></div>
+
+
+                    <p
+                        id="analyticsInsight"
+                        class="analytics-insight"
+                    >
+                        Complete a focus session to see your activity.
+                    </p>
+
+                </article>
+
+
+                <!-- SUBJECT-WISE PERFORMANCE -->
+
+                <article
+                    class="analytics-card panel-surface subject-card"
+                >
+
+                    <div class="card-heading">
+
+                        <div>
+
+                            <h3>Subject performance</h3>
+
+                            <p>
+                                Completion progress by subject.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        id="subjectAnalytics"
+                        class="subject-analytics"
+                    >
+
+                        <p class="empty-state">
+                            Add study tasks to see subject performance.
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+            </div>
+
+        </section>
+
+
+<!-- =========================================
+     PHASE 4: ACADEMIC CALENDAR
+========================================== -->
+
+<section
+    class="calendar-section"
+    aria-labelledby="calendarHeading"
+>
+
+    <!-- Calendar Header -->
+
+    <div class="section-heading calendar-section-heading">
+
+        <div>
+
+            <p class="section-kicker">
+                PLAN AHEAD, STAY PREPARED
+            </p>
+
+            <h2 id="calendarHeading">
+                Academic Calendar
+            </h2>
+
+            <p class="section-description">
+                Organize your assignments, exams and important deadlines.
+            </p>
 
         </div>
 
-        <p id="focusStatus" role="status">
-            Ready when you are. Start your first sprint!
-        </p>
+        <span class="period-pill">
+            Academic planner
+        </span>
 
     </div>
 
-    <div class="focus-timer-area">
 
-        <span class="focus-mode">DEEP WORK</span>
+    <!-- Calendar Layout -->
 
-        <div id="focusClock" class="focus-clock">
-            25:00
-        </div>
+    <div class="calendar-layout">
 
-        <div class="focus-controls">
 
-            <button
-                type="button"
-                id="startFocus"
-                class="btn-primary">
-                Start Focus
-            </button>
+        <!-- LEFT: MONTHLY CALENDAR -->
 
-            <button
-                type="button"
-                id="pauseFocus"
-                class="btn-secondary"
-                disabled>
-                Pause
-            </button>
+        <article class="calendar-card calendar-main-card">
 
-            <button
-                type="button"
-                id="resetFocus"
-                class="btn-secondary">
-                Reset
-            </button>
+            <div class="calendar-toolbar">
 
-        </div>
+                <div class="calendar-month-navigation">
 
-        <div class="focus-stats">
+                    <button
+                        type="button"
+                        id="calendarPrevMonth"
+                        class="calendar-nav-button"
+                        aria-label="Previous month"
+                    >
+                        ←
+                    </button>
 
-            <span>
-                <strong id="todaySessions">0</strong>
-                sessions today
-            </span>
+                    <div>
 
-            <span>
-                <strong id="todayFocusMinutes">0</strong>
-                focus minutes
-            </span>
+                        <h3 id="calendarMonthTitle">
+                            Month Year
+                        </h3>
 
-        </div>
+                        <p id="calendarMonthSubtitle">
+                            Your monthly study overview
+                        </p>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        id="calendarNextMonth"
+                        class="calendar-nav-button"
+                        aria-label="Next month"
+                    >
+                        →
+                    </button>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="calendarTodayButton"
+                    class="calendar-today-button"
+                >
+                    Today
+                </button>
+
+            </div>
+
+
+            <!-- Weekday Labels -->
+
+            <div class="calendar-weekdays" aria-hidden="true">
+
+                <span>Sun</span>
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+
+            </div>
+
+
+            <!-- Dynamic Calendar Grid -->
+
+            <div
+                id="calendarGrid"
+                class="calendar-grid"
+                aria-label="Monthly academic calendar"
+            >
+
+                <!-- Calendar dates generated using JavaScript -->
+
+            </div>
+
+
+            <!-- Calendar Legend -->
+
+            <div class="calendar-legend">
+
+                <span>
+                    <i class="legend-dot assignment-dot"></i>
+                    Assignment
+                </span>
+
+                <span>
+                    <i class="legend-dot exam-dot"></i>
+                    Exam
+                </span>
+
+                <span>
+                    <i class="legend-dot today-dot"></i>
+                    Today
+                </span>
+
+            </div>
+
+        </article>
+
+
+        <!-- RIGHT: SELECTED DATE AND EVENTS -->
+
+        <aside class="calendar-side-column">
+
+
+            <!-- Selected Date Events -->
+
+            <article class="calendar-card selected-date-card">
+
+                <div class="calendar-side-heading">
+
+                    <p class="section-kicker">
+                        YOUR DAILY SCHEDULE
+                    </p>
+
+                    <h3 id="calendarSelectedDate">
+                        Select a date
+                    </h3>
+
+                    <p
+                        id="calendarSelectedSummary"
+                        class="section-description"
+                    >
+                        Your scheduled activities will appear here.
+                    </p>
+
+                </div>
+
+
+                <div
+                    id="calendarSelectedEvents"
+                    class="calendar-events"
+                    aria-live="polite"
+                >
+
+                    <p class="empty-state">
+                        Select a calendar date to view its events.
+                    </p>
+
+                </div>
+
+            </article>
+
+
+            <!-- ADD EXAM FORM -->
+
+            <article class="calendar-card exam-form-card">
+
+                <div class="calendar-side-heading">
+
+                    <p class="section-kicker">
+                        IMPORTANT DATES
+                    </p>
+
+                    <h3>Add Exam Schedule</h3>
+
+                    <p class="section-description">
+                        Keep your upcoming examinations organized.
+                    </p>
+
+                </div>
+
+
+                <form id="examForm">
+
+                    <div class="form-group">
+
+                        <label for="examTitle">
+                            Exam name *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="examTitle"
+                            placeholder="e.g. Machine Learning Midterm"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="examSubject">
+                            Subject *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="examSubject"
+                            placeholder="e.g. Machine Learning"
+                            maxlength="50"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="examDate">
+                            Exam date *
+                        </label>
+
+                        <input
+                            type="date"
+                            id="examDate"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="examTime">
+                            Exam time (optional)
+                        </label>
+
+                        <input
+                            type="time"
+                            id="examTime"
+                        >
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        id="addExamButton"
+                        class="button button-primary exam-submit-button"
+                    >
+
+                        Add Exam
+
+                        <span aria-hidden="true">＋</span>
+
+                    </button>
+
+                </form>
+
+            </article>
+
+
+            <!-- UPCOMING DEADLINES -->
+
+            <article class="calendar-card upcoming-card">
+
+                <div class="calendar-side-heading">
+
+                    <p class="section-kicker">
+                        STAY PREPARED
+                    </p>
+
+                    <h3>Upcoming Deadlines</h3>
+
+                    <p class="section-description">
+                        Your next scheduled activities.
+                    </p>
+
+                </div>
+
+
+                <div
+                    id="upcomingCalendarEvents"
+                    class="upcoming-events"
+                    aria-live="polite"
+                >
+
+                    <p class="empty-state">
+                        No upcoming deadlines.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </aside>
 
     </div>
 
 </section>
 
+        <!-- =================================
+             TASK WORKSPACE
+        ================================== -->
 
-        <!-- Task form -->
-        <section class="panel">
+        <section class="workspace-grid">
 
-            <div class="section-heading">
-                <div>
-                    <h2 id="formHeading">Add New Task</h2>
-                    <p>Create a new study task or assignment.</p>
+
+            <!-- ADD TASK FORM -->
+
+            <section
+                class="panel-surface task-form-panel"
+                aria-labelledby="formHeading"
+            >
+
+                <div class="section-heading compact-heading">
+
+                    <div>
+
+                        <p class="section-kicker">
+                            MAKE A PLAN
+                        </p>
+
+                        <h2 id="formHeading">
+                            Add a new task
+                        </h2>
+
+                        <p class="section-description">
+                            Turn your next goal into an actionable task.
+                        </p>
+
+                    </div>
+
+
+                    <span
+                        class="heading-symbol"
+                        aria-hidden="true"
+                    >
+                        ＋
+                    </span>
+
                 </div>
-            </div>
 
-            <form id="taskForm">
 
-                <input type="hidden" id="editTaskId">
+                <form id="taskForm">
 
-                <div class="form-grid">
+                    <input
+                        type="hidden"
+                        id="editTaskId"
+                    >
 
-                    <div class="form-group full-width">
-                        <label for="taskTitle">Task Title *</label>
+
+                    <div class="form-grid">
+
+
+                        <!-- TASK TITLE -->
+
+                        <div class="form-group full-width">
+
+                            <label for="taskTitle">
+                                Task title <span>*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="taskTitle"
+                                placeholder="e.g. Complete machine learning assignment"
+                                maxlength="100"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- SUBJECT -->
+
+                        <div class="form-group">
+
+                            <label for="taskSubject">
+                                Subject <span>*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="taskSubject"
+                                placeholder="e.g. Machine Learning"
+                                maxlength="50"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- DEADLINE -->
+
+                        <div class="form-group">
+
+                            <label for="taskDate">
+                                Deadline <span>*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                id="taskDate"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- PRIORITY -->
+
+                        <div class="form-group full-width">
+
+                            <label for="taskPriority">
+                                Priority
+                            </label>
+
+                            <select id="taskPriority">
+
+                                <option value="Low">
+                                    Low priority
+                                </option>
+
+                                <option value="Medium" selected>
+                                    Medium priority
+                                </option>
+
+                                <option value="High">
+                                    High priority
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- FORM BUTTONS -->
+
+                        <div class="form-actions full-width">
+
+                            <button
+                                type="submit"
+                                class="button button-primary"
+                                id="submitButton"
+                            >
+
+                                Add task
+
+                                <span aria-hidden="true">＋</span>
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="button button-muted hidden"
+                                id="cancelEdit"
+                            >
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- TASK LIST -->
+
+            <section
+                class="panel-surface task-list-panel"
+                aria-labelledby="taskListHeading"
+            >
+
+                <div class="section-heading task-heading">
+
+                    <div>
+
+                        <p class="section-kicker">
+                            STAY ORGANIZED
+                        </p>
+
+                        <h2 id="taskListHeading">
+                            My study tasks
+                        </h2>
+
+                        <p class="section-description">
+                            Your assignments, priorities, and deadlines.
+                        </p>
+
+                    </div>
+
+
+                    <span
+                        class="task-count"
+                        id="taskCount"
+                    >
+                        0 tasks
+                    </span>
+
+                </div>
+
+
+                <!-- SEARCH AND FILTER TOOLBAR -->
+
+                <div class="toolbar">
+
+
+                    <label
+                        class="search-box"
+                        for="searchInput"
+                    >
+
+                        <span aria-hidden="true">⌕</span>
+
                         <input
-                            type="text"
-                            id="taskTitle"
-                            placeholder="Example: Complete ML assignment"
-                            maxlength="100"
-                            required
+                            type="search"
+                            id="searchInput"
+                            placeholder="Search tasks or subjects..."
                         >
-                    </div>
 
-                    <div class="form-group">
-                        <label for="taskSubject">Subject *</label>
-                        <input
-                            type="text"
-                            id="taskSubject"
-                            placeholder="Example: Machine Learning"
-                            maxlength="50"
-                            required
-                        >
-                    </div>
+                    </label>
 
-                    <div class="form-group">
-                        <label for="taskDate">Deadline *</label>
-                        <input type="date" id="taskDate" required>
-                    </div>
 
-                    <div class="form-group">
-                        <label for="taskPriority">Priority</label>
-                        <select id="taskPriority">
-                            <option value="Low">Low</option>
-                            <option value="Medium" selected>Medium</option>
-                            <option value="High">High</option>
-                        </select>
-                    </div>
+                    <select
+                        id="filterStatus"
+                        aria-label="Filter by task status"
+                    >
 
-                    <div class="form-group button-group">
-                        <button type="submit" class="btn-primary" id="submitButton">
-                            + Add Task
-                        </button>
+                        <option value="All">
+                            All statuses
+                        </option>
 
-                        <button type="button" class="btn-secondary hidden" id="cancelEdit">
-                            Cancel
-                        </button>
-                    </div>
+                        <option value="Pending">
+                            Pending
+                        </option>
+
+                        <option value="Completed">
+                            Completed
+                        </option>
+
+                    </select>
+
+
+                    <select
+                        id="filterPriority"
+                        aria-label="Filter by priority"
+                    >
+
+                        <option value="All">
+                            All priorities
+                        </option>
+
+                        <option value="High">
+                            High priority
+                        </option>
+
+                        <option value="Medium">
+                            Medium priority
+                        </option>
+
+                        <option value="Low">
+                            Low priority
+                        </option>
+
+                    </select>
 
                 </div>
 
-            </form>
 
-        </section>
+                <!-- TASK LIST TOOLBAR -->
 
-        <!-- Task management -->
-        <section class="panel">
+                <div class="task-list-toolbar">
 
-            <div class="section-heading task-heading">
-                <div>
-                    <h2>My Study Tasks</h2>
-                    <p>Manage all your assignments and activities.</p>
+                    <span class="list-hint">
+                        Tasks are ordered by deadline.
+                    </span>
+
+
+                    <button
+                        type="button"
+                        id="clearCompleted"
+                        class="text-button"
+                        disabled
+                    >
+                        Clear completed
+                    </button>
+
                 </div>
 
-                <span class="task-count" id="taskCount">0 tasks</span>
-            </div>
 
-            <div class="toolbar">
+                <!-- DYNAMIC TASK CONTAINER -->
 
-                <input
-                    type="search"
-                    id="searchInput"
-                    placeholder="Search tasks or subjects..."
+                <div
+                    id="taskList"
+                    class="task-list"
+                    aria-live="polite"
                 >
 
-                <select id="filterStatus">
-                    <option value="All">All Tasks</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Completed">Completed</option>
-                </select>
+                    <p class="empty-state">
+                        No tasks yet. Add your first study task to get started.
+                    </p>
 
-                <select id="filterPriority">
-                    <option value="All">All Priorities</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                </select>
+                </div>
 
-            </div>
-
-            <div id="taskList" class="task-list" aria-live="polite">
-                <!-- Tasks will appear here -->
-            </div>
+            </section>
 
         </section>
 
     </main>
 
-    <footer>
-        <p>© 2026 StudyMate | Built for students, by students.</p>
+
+    <!-- =================================
+         FOOTER
+    ================================== -->
+
+    <footer class="footer">
+
+        <p>
+
+            ©
+
+            <span id="footerYear">2026</span>
+
+            StudyMate
+
+            <span class="footer-separator">·</span>
+
+            Built for students, by students.
+
+        </p>
+
+
+        <a href="#top">
+            Back to top ↑
+        </a>
+
     </footer>
+
+
+    <!-- =================================
+         TOAST NOTIFICATION
+    ================================== -->
+
+    <div
+        id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+
+    <!-- JAVASCRIPT -->
 
     <script src="script.js"></script>
 
 </body>
+
 </html>
