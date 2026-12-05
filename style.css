@@ -4176,3 +4176,51 @@ body.dark-theme .calendar-nav-button {
     }
 
 }
+
+/* =====================================================
+   CALENDAR EVENT TYPOGRAPHY FIX
+===================================================== */
+
+.calendar-event-content h4 {
+    margin: 0;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.calendar-event-content p {
+    margin: 5px 0 0;
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* DARK THEME CALENDAR FIX */
+
+body.dark-theme .calendar-month-navigation h3,
+body.dark-theme .calendar-side-heading h3 {
+    color: var(--text);
+}
+
+body.dark-theme .calendar-month-navigation p,
+body.dark-theme .calendar-weekdays span,
+body.dark-theme .calendar-side-heading .section-description {
+    color: var(--text-secondary);
+}
+
+body.dark-theme .calendar-event-content h4 {
+    color: var(--text);
+}
+
+body.dark-theme .exam-form-card .form-group label {
+    color: var(--text-secondary);
+}
+
+body.dark-theme .exam-form-card input {
+    background: var(--surface-soft);
+    color: var(--text);
+    border-color: var(--border);
+}

@@ -597,7 +597,7 @@ function loadExams() {
 taskForm.addEventListener("submit", function(event) {
 
     event.preventDefault();
-    console.log("EXAM FORM SUBMIT HANDLER WORKING");
+    
 
     const title = taskTitle.value.trim();
 
@@ -2563,6 +2563,8 @@ function renderCalendar() {
 
     renderSelectedDateEvents();
 
+    renderUpcomingEvents();
+
 }
 
 
@@ -2706,6 +2708,177 @@ function renderSelectedDateEvents() {
 
 }
 
+// =====================================================
+// RENDER UPCOMING DEADLINES
+// =====================================================
+
+function renderUpcomingEvents() {
+
+    const today = getToday();
+
+    // Get pending assignments
+    const upcomingTasks = tasks
+
+        .filter(task =>
+            !task.completed &&
+            isValidCalendarDate(task.date) &&
+            task.date >= today
+        )
+
+        .map(task => ({
+            id: task.id,
+            title: task.title,
+            subject: task.subject,
+            date: task.date,
+            time: "",
+            type: "Assignment"
+        }));
+
+
+    // Get upcoming exams
+    const upcomingExams = exams
+
+        .filter(exam =>
+            isValidCalendarDate(exam.date) &&
+            exam.date >= today
+        )
+
+        .map(exam => ({
+            id: exam.id,
+            title: exam.title,
+            subject: exam.subject,
+            date: exam.date,
+            time: exam.time || "",
+            type: "Exam"
+        }));
+
+
+    // Combine and sort all events
+    const events = [...upcomingTasks, ...upcomingExams]
+
+        .sort((a, b) => {
+
+            const dateOrder = a.date.localeCompare(b.date);
+
+            if (dateOrder !== 0) {
+                return dateOrder;
+            }
+
+            return (a.time || "23:59").localeCompare(
+                b.time || "23:59"
+            );
+
+        })
+
+        .slice(0, 5);
+
+
+    // Clear previous events
+    upcomingCalendarEvents.replaceChildren();
+
+
+    // Empty state
+    if (events.length === 0) {
+
+        const emptyMessage = document.createElement("p");
+
+        emptyMessage.className = "empty-state";
+
+        emptyMessage.textContent =
+            "No upcoming deadlines. Add a task or exam to get started.";
+
+        upcomingCalendarEvents.appendChild(emptyMessage);
+
+        return;
+    }
+
+
+    // Render upcoming events
+    events.forEach(event => {
+
+        const item = document.createElement("article");
+
+        item.className = "upcoming-event-item";
+
+
+        // Date badge
+        const dateBadge = document.createElement("div");
+
+        dateBadge.className = "upcoming-event-date";
+
+
+        const eventDate = parseCalendarDate(event.date);
+
+
+        const day = document.createElement("strong");
+
+        day.textContent = eventDate.getDate();
+
+
+        const month = document.createElement("span");
+
+        month.textContent = eventDate.toLocaleDateString(
+            "en-US",
+            { month: "short" }
+        );
+
+
+        dateBadge.append(day, month);
+
+
+        // Event information
+        const content = document.createElement("div");
+
+        content.className = "upcoming-event-content";
+
+
+        const title = document.createElement("h4");
+
+        title.textContent = event.title;
+
+
+        const details = document.createElement("p");
+
+        details.textContent =
+            `Subject: ${event.subject}` +
+            (event.time ? ` · ${event.time}` : "");
+
+
+        const badge = document.createElement("span");
+
+        badge.className =
+            "upcoming-event-type " +
+            (event.type === "Exam" ? "exam-type" : "assignment-type");
+
+        badge.textContent = event.type;
+
+
+        content.append(title, details, badge);
+
+        item.append(dateBadge, content);
+
+        upcomingCalendarEvents.appendChild(item);
+
+    });
+
+}
+
+
+// =====================================================
+// EXAM FORM RESET
+// =====================================================
+
+function resetExamForm() {
+
+    examForm.reset();
+
+    editingExamId = null;
+
+    addExamButton.innerHTML =
+        'Add Exam <span aria-hidden="true">＋</span>';
+
+}
+
 
 // =====================================================
 // EXAM EDIT FUNCTION
@@ -2716,31 +2889,26 @@ function editExam(examId) {
     const exam = exams.find(item => item.id === examId);
 
     if (!exam) {
+        showToast("Exam not found.");
         return;
     }
-
-    // Fill the exam form with existing information
 
     examTitle.value = exam.title;
     examSubject.value = exam.subject;
     examDate.value = exam.date;
     examTime.value = exam.time || "";
 
-    // Remember which exam is being edited
-
     editingExamId = examId;
 
-    // Change button text
-
-    addExamButton.innerHTML = 'Update Exam';
-
-    // Scroll to exam form
+    addExamButton.innerHTML =
+        'Update Exam <span aria-hidden="true">✓</span>';
 
     examForm.scrollIntoView({
         behavior: "smooth",
         block: "center"
     });
 
+    examTitle.focus();
 }
 
 
@@ -2750,31 +2918,34 @@ function editExam(examId) {
 
 function deleteExam(examId) {
 
-    const confirmDelete = confirm(
+    const confirmed = confirm(
         "Are you sure you want to delete this exam?"
     );
 
-    if (!confirmDelete) {
+    if (!confirmed) {
         return;
     }
 
-    exams = exams.filter(exam => exam.id !== examId);
+    const previousExams = exams.map(exam => ({
+        ...exam
+    }));
 
-    saveExams();
+    exams = exams.filter(
+        exam => exam.id !== examId
+    );
+
+    if (!saveExams()) {
+        exams = previousExams;
+        return;
+    }
+
+    if (editingExamId === examId) {
+        resetExamForm();
+    }
 
     renderCalendar();
 
-    // Reset form if the deleted exam was being edited
-
-    if (editingExamId === examId) {
-
-        examForm.reset();
-
-        editingExamId = null;
-
-        addExamButton.innerHTML = 'Add Exam';
-    }
-
+    showToast("Exam deleted successfully!");
 }
 
 
@@ -2791,79 +2962,97 @@ examForm.addEventListener("submit", function(event) {
     const date = examDate.value;
     const time = examTime.value;
 
-    // Validate form
-
+    // Validate required fields
     if (!title || !subject || !date) {
-        alert("Please fill in all required fields.");
+        showToast("Please complete all required fields.");
         return;
     }
 
-    // Update existing exam
+    // Validate date
+    if (!isValidCalendarDate(date)) {
+        showToast("Please select a valid exam date.");
+        return;
+    }
 
-    if (editingExamId !== null) {
+    // Validate optional time
+    if (
+        time &&
+        !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+    ) {
+        showToast("Please enter a valid exam time.");
+        return;
+    }
 
-        const exam = exams.find(
-            item => item.id === editingExamId
+    const isEditing = editingExamId !== null;
+
+    // Backup existing data
+    const previousExams = exams.map(exam => ({
+        ...exam
+    }));
+
+    if (isEditing) {
+
+        const examIndex = exams.findIndex(
+            exam => exam.id === editingExamId
         );
 
-        if (!exam) {
-            alert("Exam not found.");
+        if (examIndex === -1) {
+            showToast("Exam not found.");
             return;
         }
 
-        exam.title = title;
-        exam.subject = subject;
-        exam.date = date;
-        exam.time = time;
+        exams[examIndex] = {
+            ...exams[examIndex],
+            title,
+            subject,
+            date,
+            time
+        };
 
     } else {
 
-        // Add new exam
-
         const newExam = {
-            id: Date.now().toString(),
-            title: title,
-            subject: subject,
-            date: date,
-            time: time
+            id: createTaskId(),
+            title,
+            subject,
+            date,
+            time,
+            createdAt: new Date().toISOString()
         };
 
         exams.push(newExam);
     }
 
-    // Save exams to LocalStorage
-
-    saveExams();
+    // Save to LocalStorage
+    if (!saveExams()) {
+        exams = previousExams;
+        return;
+    }
 
     // Reset form
+    resetExamForm();
 
-    examForm.reset();
-
-    editingExamId = null;
-
-    addExamButton.innerHTML =
-        'Add Exam <span aria-hidden="true">＋</span>';
-
-    // Display the month containing the saved exam
-
-    const examDateObject = new Date(date + "T00:00:00");
+    // Navigate to the exam's month
+    const selectedDate = parseCalendarDate(date);
 
     calendarCurrentMonth = new Date(
-        examDateObject.getFullYear(),
-        examDateObject.getMonth(),
+        selectedDate.getFullYear(),
+        selectedDate.getMonth(),
         1
     );
 
     calendarSelectedDateKey = date;
 
     // Refresh calendar
-
     renderCalendar();
 
-    alert("Exam saved successfully!");
+    showToast(
+        isEditing
+            ? "Exam updated successfully!"
+            : "Exam added successfully!"
+    );
 
 });
-
 
 
 
